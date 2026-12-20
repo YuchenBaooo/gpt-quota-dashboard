@@ -1,0 +1,174 @@
+<Application x:Class="GptQuota.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             ShutdownMode="OnMainWindowClose">
+    <Application.Resources>
+        <SolidColorBrush x:Key="Ink" Color="#000000"/>
+        <SolidColorBrush x:Key="Paper" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="Secondary" Color="#000000" Opacity=".69"/>
+        <SolidColorBrush x:Key="ExhaustedText" Color="#737373"/>
+        <SolidColorBrush x:Key="Line" Color="#000000" Opacity=".15"/>
+        <SolidColorBrush x:Key="Hover" Color="#000000" Opacity=".06"/>
+
+        <Style x:Key="OutlineButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource Paper}"/>
+            <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="MinHeight" Value="42"/>
+            <Setter Property="Padding" Value="14,6"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="HorizontalContentAlignment" Value="Center"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7"/>
+                            <Border x:Name="Overlay" Background="Transparent" CornerRadius="7"/>
+                            <ContentPresenter Margin="{TemplateBinding Padding}" RecognizesAccessKey="True"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+                            <Border x:Name="FocusRing" Margin="2" CornerRadius="5" BorderThickness="1"
+                                    BorderBrush="Transparent" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Overlay" Property="Background" Value="{StaticResource Hover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Opacity" Value=".72"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="FocusRing" Property="BorderBrush"
+                                        Value="{Binding Foreground, RelativeSource={RelativeSource TemplatedParent}}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value=".42"/>
+                                <Setter Property="Cursor" Value="Arrow"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SolidButton" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+            <Setter Property="Foreground" Value="{StaticResource Paper}"/>
+            <Setter Property="Background" Value="{StaticResource Ink}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource Ink}"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value=".82"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="TextButton" TargetType="Button" BasedOn="{StaticResource OutlineButton}">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Padding" Value="9,4"/>
+            <Setter Property="MinHeight" Value="37"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource TextButton}">
+            <Setter Property="Width" Value="42"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+        </Style>
+
+        <Style x:Key="MeterBar" TargetType="ProgressBar">
+            <Setter Property="Height" Value="3"/>
+            <Setter Property="Maximum" Value="100"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Grid>
+                            <Border x:Name="PART_Track" CornerRadius="1.5" Background="{StaticResource Line}"/>
+                            <Border x:Name="PART_Indicator" HorizontalAlignment="Left"
+                                    CornerRadius="1.5" Background="{StaticResource Ink}"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ResetBar" TargetType="ProgressBar">
+            <Setter Property="Width" Value="19"/>
+            <Setter Property="Height" Value="64"/>
+            <Setter Property="Minimum" Value="0"/>
+            <Setter Property="Maximum" Value="1"/>
+            <Setter Property="Orientation" Value="Vertical"/>
+            <Setter Property="IsTabStop" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ProgressBar">
+                        <Border x:Name="ResetTrack" Tag="{TemplateBinding Value}" CornerRadius="5" Padding="2"
+                                BorderBrush="{StaticResource Ink}" Background="{StaticResource Hover}" BorderThickness="1">
+                            <Grid>
+                                <Border CornerRadius="2" Background="{StaticResource Ink}" RenderTransformOrigin="0.5,1">
+                                    <Border.RenderTransform>
+                                        <ScaleTransform ScaleY="{Binding Tag, ElementName=ResetTrack}"/>
+                                    </Border.RenderTransform>
+                                </Border>
+                                <Path x:Name="ResetCheck" Data="M 0,3 L 2.5,5.5 7,0"
+                                      Stroke="{StaticResource Paper}" StrokeThickness="1.4"
+                                      HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,4,0,0"
+                                      Visibility="Collapsed"/>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Value" Value="1">
+                                <Setter TargetName="ResetCheck" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="Meter">
+            <Grid Margin="0,0,20,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Grid Margin="0,0,10,0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="39"/>
+                        <RowDefinition Height="3"/>
+                        <RowDefinition Height="21"/>
+                        <RowDefinition Height="18"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock x:Name="QuotaValue" Text="{Binding ValueText}" FontSize="34" FontWeight="SemiBold"
+                               Typography.NumeralAlignment="Tabular" VerticalAlignment="Center"/>
+                    <ProgressBar Grid.Row="1" Value="{Binding BarValue, Mode=OneWay}" Style="{StaticResource MeterBar}"
+                                 AutomationProperties.Name="{Binding ValueText, StringFormat='额度剩余 {0}'}"/>
+                    <TextBlock x:Name="ResetDate" Grid.Row="2" Text="{Binding ResetText}" FontSize="14"
+                               Foreground="{StaticResource Secondary}" VerticalAlignment="Bottom"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding ResetText}"/>
+                    <TextBlock x:Name="TimeLeft" Grid.Row="3" Text="{Binding TimeStatus}" FontSize="14" FontWeight="SemiBold"
+                               VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="{Binding TimeStatus}"/>
+                </Grid>
+                <ProgressBar x:Name="Timeline" Grid.Column="1" VerticalAlignment="Center"
+                             Value="{Binding TimeProgress, Mode=OneWay}" Style="{StaticResource ResetBar}"
+                             AutomationProperties.Name="{Binding TimeStatus, StringFormat='重置计时，{0}'}"
+                             ToolTip="{Binding TimeStatus}"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding HasTimeline}" Value="False">
+                    <Setter TargetName="Timeline" Property="Visibility" Value="Hidden"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ResetText}" Value="">
+                    <Setter TargetName="TimeLeft" Property="Grid.Row" Value="2"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsMuted}" Value="True">
+                    <Setter TargetName="QuotaValue" Property="Foreground" Value="{StaticResource ExhaustedText}"/>
+                    <Setter TargetName="ResetDate" Property="Foreground" Value="{StaticResource ExhaustedText}"/>
+                    <Setter TargetName="TimeLeft" Property="Foreground" Value="{StaticResource ExhaustedText}"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Application.Resources>
+</Application>

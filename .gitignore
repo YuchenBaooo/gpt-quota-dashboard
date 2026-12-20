@@ -1,0 +1,46 @@
+# Build output and editor state
+[Bb]in/
+[Oo]bj/
+.vs/
+artifacts/
+publish/
+releases/
+/app/
+*.user
+*.suo
+*.exe
+*.dll
+*.pdb
+*.zip
+*.lnk
+*.log
+
+# Local application state and exported account configuration
+accounts.json
+accounts.tmp
+refresh-settings.json
+refresh-settings.json.tmp
+refresh-window.html
+*.gptquota.json
+.gptquota-*.tmp
+
+# Browser profiles and authentication files
+Chrome/
+User Data/
+Default/
+Profile [0-9]*/
+Local State
+Cookies
+Cookies-journal
+Login Data
+Login Data-journal
+Preferences
+Secure Preferences
+History
+.codex/
+auth.json
+.env
+.env.*
+*.pem
+*.pfx
+*.key
